@@ -61,6 +61,20 @@ def get_option(args: list[str], name: str) -> str:
     return ""
 
 
+def check_subject(issue_text: str) -> list[str]:
+    # the first line must be "Subject: ..." with 1 to 50 characters
+    lines = issue_text.splitlines()
+    if len(lines) == 0 or lines[0][0:8] != "Subject:":
+        return ["Subject is missing"]
+    first_line = lines[0]
+    subject = first_line[8:len(first_line)].strip()
+    if not subject:
+        return ["Subject is empty"]
+    if len(subject) > 50:
+        return ["Subject is too long"]
+    return []
+
+
 if __name__ == "__main__":
     # the only place that reads today's date
     run_date_text = get_option(sys.argv, "--run-date")

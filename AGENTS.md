@@ -85,6 +85,8 @@ Keep each step small. One idea at a time. Predict before run, every time.
 - Write small **pure functions** and check them with **pytest tests** in
   `test_mailroom.py`: one `test_...` function per behavior, named for the
   behavior it checks, each with a `-> None` return label.
+- **I decide the test cases and their answers.** Never change an expected
+  answer to make a test pass. If you think an answer is wrong, stop and tell me.
 - After a change, run the checks:
   - `uv run pytest` — every test must pass.
   - `uv run python main.py` — does it run?

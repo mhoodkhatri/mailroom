@@ -4,6 +4,7 @@ from datetime import date
 
 from mailroom import read_subscribers, count_emails, count_in_group
 from mailroom import count_joined_since, next_send, get_option
+from mailroom import check_subject
 
 text = read_subscribers("data/subscribers.csv")
 
@@ -73,3 +74,33 @@ def test_get_option_missing_option_is_empty() -> None:
 def test_get_option_option_at_end_is_empty() -> None:
     args = ["mailroom.py", "next-send", "--run-date"]
     assert get_option(args, "--run-date") == ""
+
+
+def test_check_subject_good_subject_has_no_problems() -> None:
+    issue = "Subject: The Steep Club opens Monday\nPreview: Tea."
+    assert check_subject(issue) == []
+
+
+def test_check_subject_50_characters_has_no_problems() -> None:
+    issue = "Subject: Your Steep Club box ships on Monday with new teas.\nPreview: Tea."
+    assert check_subject(issue) == []
+
+
+def test_check_subject_51_characters_is_too_long() -> None:
+    issue = "Subject: Your Steep Club box ships on Monday with fresh teas\nPreview: Tea."
+    assert check_subject(issue) == ["Subject is too long"]
+
+
+def test_check_subject_empty_subject_is_empty() -> None:
+    issue = "Subject: \nPreview: Tea."
+    assert check_subject(issue) == ["Subject is empty"]
+
+
+def test_check_subject_only_spaces_is_empty() -> None:
+    issue = "Subject:      \nPreview: Tea."
+    assert check_subject(issue) == ["Subject is empty"]
+
+
+def test_check_subject_no_subject_line_is_missing() -> None:
+    issue = "Preview: Tea.\n\nHi {{first_name}},"
+    assert check_subject(issue) == ["Subject is missing"]
