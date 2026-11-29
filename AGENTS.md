@@ -34,9 +34,10 @@ I have finished lessons **13.1 to 13.7**. Use only these concepts:
 | Extra (taught early) | `import sys`; `sys.argv` is a list of strings: `[0]` is the file name, `[1]` is the first word typed after it; check `len(sys.argv)` before reading `sys.argv[1]` (else `IndexError`) |
 | Extra (taught early) | importing your own file: `from tools import double` (file name without `.py`; import runs the whole file); the guard `if __name__ == "__main__":` (code under it runs only when you run that file yourself, not when it is imported) |
 | Extra (taught early, from 13.9) | `from datetime import date, timedelta`; `date.fromisoformat("2026-11-20")` turns text into a date; `date(2026, 12, 1)` builds one; dates compare with `<`, `>=`; `run_date - timedelta(days=30)`; `.year`, `.month`, `.day`; `.weekday()` (Monday is `0`); `date.today()`; `type(value)` |
+| Extra (taught early, from 13.11) | pytest: `uv run pytest` finds files named `test_*.py` and runs every function whose name starts with `test_`, with no call needed; one test per behavior, named for that behavior; each test runs on its own, so one failure does not stop the others; `.` = pass, `F` = fail; a failing `assert` shows the real value (`assert 4 == 5`) |
 
 **Not covered yet:** reading files (13.8), dates (13.9), reading errors in
-depth (13.10), test-first / TDG loop and pytest (13.11), classes and objects,
+depth (13.10), the test-first / TDG loop (13.11), classes and objects,
 async, imports beyond the standard ones a lesson shows, `try` / `except`,
 modules and packages.
 
@@ -81,9 +82,11 @@ Keep each step small. One idea at a time. Predict before run, every time.
 - **Never read today's date inside the logic.** Functions take a `run_date: date`
   parameter. Only the command line (under `if __name__ == "__main__":`) may call
   `date.today()`, and only when `--run-date` is not typed.
-- Write small **pure functions** and check them with `assert` lines (we have
-  not learned pytest yet).
+- Write small **pure functions** and check them with **pytest tests** in
+  `test_mailroom.py`: one `test_...` function per behavior, named for the
+  behavior it checks, each with a `-> None` return label.
 - After a change, run the checks:
+  - `uv run pytest` — every test must pass.
   - `uv run python main.py` — does it run?
   - `uv run pyright` — strict type check must show `0 errors`.
 - Commit at the end of each step with a short message that says what we did.
@@ -97,6 +100,9 @@ mailroom/
 ├── CLAUDE.md        imports this file for Claude Code
 ├── README.md        short project description
 ├── main.py          the program
+├── mailroom.py      the mailroom functions and command line
+├── test_mailroom.py pytest tests for mailroom.py
+├── data/            sample data (subscribers.csv)
 ├── pyproject.toml   project settings (uv, Pyright strict)
 ├── uv.lock          exact package versions (do not edit by hand)
 └── .python-version  Python 3.14
@@ -106,6 +112,7 @@ mailroom/
 
 ```
 uv run python main.py    # run the program
+uv run pytest            # run the tests
 uv run pyright           # type check (strict)
 uv sync                  # install or update packages from uv.lock
 ```
