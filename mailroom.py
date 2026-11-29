@@ -1,5 +1,6 @@
 # mailroom.py: functions for reading subscribers, and a small command.
 # Run it:  uv run python mailroom.py subscribers
+#          uv run python mailroom.py check issues/issue-01.md
 import sys
 from datetime import date, timedelta
 
@@ -170,5 +171,18 @@ if __name__ == "__main__":
         print(run_date)
         print("Next send:")
         print(next_send(run_date))
+    elif sys.argv[1] == "check":
+        if len(sys.argv) < 3:
+            print("Please type an issue file, for example: issues/issue-01.md")
+            sys.exit(1)
+        with open(sys.argv[2], encoding="utf-8") as file:
+            issue_text = file.read()
+        problems = check_issue(issue_text)
+        if problems:
+            for problem in problems:
+                print(problem)
+            sys.exit(1)
+        print("OK")
+        sys.exit(0)
     else:
         print("Unknown command")
