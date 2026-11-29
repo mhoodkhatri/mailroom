@@ -75,6 +75,30 @@ def check_subject(issue_text: str) -> list[str]:
     return []
 
 
+def count_text(text: str, piece: str) -> int:
+    return 0
+
+
+def check_preview(issue_text: str) -> list[str]:
+    return []
+
+
+def check_greeting(issue_text: str) -> list[str]:
+    return []
+
+
+def check_links(issue_text: str) -> list[str]:
+    return []
+
+
+def check_footer(issue_text: str) -> list[str]:
+    return []
+
+
+def check_issue(issue_text: str) -> list[str]:
+    return []
+
+
 if __name__ == "__main__":
     # the only place that reads today's date
     run_date_text = get_option(sys.argv, "--run-date")

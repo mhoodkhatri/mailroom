@@ -4,7 +4,7 @@ from datetime import date
 
 from mailroom import read_subscribers, count_emails, count_in_group
 from mailroom import count_joined_since, next_send, get_option
-from mailroom import check_subject
+from mailroom import check_subject, check_issue
 
 text = read_subscribers("data/subscribers.csv")
 
@@ -104,3 +104,48 @@ def test_check_subject_only_spaces_is_empty() -> None:
 def test_check_subject_no_subject_line_is_missing() -> None:
     issue = "Preview: Tea.\n\nHi {{first_name}},"
     assert check_subject(issue) == ["Subject is missing"]
+
+
+# pieces of a small issue, joined with + in the tests below
+top = "Subject: The Steep Club opens Monday\nPreview: Tea.\n\n"
+greeting = "Hi {{first_name}},\n\n"
+link = "[Join The Steep Club](https://kettlebird.example/steep-club)\n\n"
+sign_off = "Steep well,\nThe Kettlebird Tea team\n\n"
+footer = "You're getting this because you joined.\nUnsubscribe: {{unsubscribe_url}}\n"
+
+
+def test_check_issue_issue_01_has_no_problems() -> None:
+    with open("issues/issue-01.md", encoding="utf-8") as file:
+        issue = file.read()
+    assert check_issue(issue) == []
+
+
+def test_check_issue_preview_91_characters_is_too_long() -> None:
+    long_top = (
+        "Subject: The Steep Club opens Monday\n"
+        + "Preview: Your monthly tea box, chosen by our blenders. "
+        + "Founding members get the first box free today\n\n"
+    )
+    issue = long_top + greeting + link + sign_off + footer
+    assert check_issue(issue) == ["Preview is too long"]
+
+
+def test_check_issue_no_first_name_is_missing_greeting() -> None:
+    issue = top + "Hi there,\n\n" + link + sign_off + footer
+    assert check_issue(issue) == ["Greeting is missing"]
+
+
+def test_check_issue_two_links_is_one_problem() -> None:
+    second_link = "[Read more](http://kettlebird.example/blog)\n\n"
+    issue = top + greeting + link + second_link + sign_off + footer
+    assert check_issue(issue) == ["Must have exactly one link"]
+
+
+def test_check_issue_no_link_is_one_problem() -> None:
+    issue = top + greeting + sign_off + footer
+    assert check_issue(issue) == ["Must have exactly one link"]
+
+
+def test_check_issue_no_footer_and_no_greeting_is_two_problems() -> None:
+    issue = top + "Hi there,\n\n" + link + sign_off
+    assert check_issue(issue) == ["Greeting is missing", "Footer is missing"]
