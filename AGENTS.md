@@ -87,6 +87,9 @@ Keep each step small. One idea at a time. Predict before run, every time.
   behavior it checks, each with a `-> None` return label.
 - **I decide the test cases and their answers.** Never change an expected
   answer to make a test pass. If you think an answer is wrong, stop and tell me.
+- **Tests first means two commits.** First commit the new tests with a
+  placeholder function, and show them failing. Then commit the real function,
+  and show them passing. Never put new tests and their real code in one commit.
 - After a change, run the checks:
   - `uv run pytest` — every test must pass.
   - `uv run python main.py` — does it run?
