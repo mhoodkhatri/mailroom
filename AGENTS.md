@@ -33,6 +33,7 @@ I have finished lessons **13.1 to 13.7**. Use only these concepts:
 | Extra (taught early, from 13.8) | `with open(path, encoding="utf-8") as file:`, `for line in file:`, `file.read()`; `\n` is one newline character; `.strip()` (removes whitespace from both ends only; `"   ".strip()` is `""`, which is falsy); `.split(",")` (empty piece `''` at a cut at the start or end); `.splitlines()` (no empty piece at the end, handles `\r\n`); string slicing `text[0:10]` |
 | Extra (taught early) | `import sys`; `sys.argv` is a list of strings: `[0]` is the file name, `[1]` is the first word typed after it; check `len(sys.argv)` before reading `sys.argv[1]` (else `IndexError`) |
 | Extra (taught early) | importing your own file: `from tools import double` (file name without `.py`; import runs the whole file); the guard `if __name__ == "__main__":` (code under it runs only when you run that file yourself, not when it is imported) |
+| Extra (taught early, from 13.9) | `from datetime import date, timedelta`; `date.fromisoformat("2026-11-20")` turns text into a date; `date(2026, 12, 1)` builds one; dates compare with `<`, `>=`; `run_date - timedelta(days=30)`; `.year`, `.month`, `.day`; `.weekday()` (Monday is `0`); `date.today()`; `type(value)` |
 
 **Not covered yet:** reading files (13.8), dates (13.9), reading errors in
 depth (13.10), test-first / TDG loop and pytest (13.11), classes and objects,
@@ -77,6 +78,9 @@ Keep each step small. One idea at a time. Predict before run, every time.
 - Keep code short and plain. Use clear names. No clever tricks.
 - Put a **type label on every function parameter and return value**.
 - Money is always whole **cents** as `int`, never `float`.
+- **Never read today's date inside the logic.** Functions take a `run_date: date`
+  parameter. Only the command line (under `if __name__ == "__main__":`) may call
+  `date.today()`, and only when `--run-date` is not typed.
 - Write small **pure functions** and check them with `assert` lines (we have
   not learned pytest yet).
 - After a change, run the checks:
