@@ -1,11 +1,28 @@
 # subscribers.py: reading subscribers, counting them, and send dates.
+from dataclasses import dataclass
 from datetime import date, timedelta
+
+
+@dataclass
+class Subscriber:
+    # one row of data/subscribers.csv
+    first_name: str
+    last_name: str
+    email: str
+    group: str
+    joined_on: date
+    consent: str
 
 
 def read_subscribers(path: str) -> str:
     with open(path, encoding="utf-8") as file:
         text = file.read()
     return text
+
+
+def parse_subscribers(text: str) -> list[Subscriber]:
+    # placeholder: the real version comes in the next commit
+    return []
 
 
 def count_emails(text: str) -> int:
