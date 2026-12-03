@@ -44,6 +44,11 @@ def test_count_joined_since_last_30_days_is_7() -> None:
     assert count_joined_since(text, date(2026, 11, 20), 30) == 7
 
 
+def test_count_joined_since_run_date_as_text() -> None:
+    run_date = date.fromisoformat("2026-11-20")
+    assert count_joined_since(text, run_date, 30) == 7
+
+
 def test_joined_exactly_30_days_ago_counts() -> None:
     one_on_edge = header + "Amara,Diallo,a@example.com,tea-curious,2026-10-21,form"
     assert count_joined_since(one_on_edge, date(2026, 11, 20), 30) == 1
