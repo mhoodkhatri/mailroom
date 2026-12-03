@@ -21,38 +21,42 @@ def read_subscribers(path: str) -> str:
 
 
 def parse_subscribers(text: str) -> list[Subscriber]:
-    # placeholder: the real version comes in the next commit
-    return []
-
-
-def count_emails(text: str) -> int:
-    count = 0
-    for line in text.splitlines():
-        if line.strip():
-            count = count + 1
-    return count - 1
-
-
-def count_in_group(text: str, group: str) -> int:
-    count = 0
+    # the only place that cuts the CSV text into rows and columns
+    subscribers: list[Subscriber] = []
     for line in text.splitlines():
         if line.strip():
             parts = line.split(",")
-            if parts[3] == group:
-                count = count + 1
+            if parts[0] != "first_name":  # skip the header row
+                subscriber = Subscriber(
+                    first_name=parts[0],
+                    last_name=parts[1],
+                    email=parts[2],
+                    group=parts[3],
+                    joined_on=date.fromisoformat(parts[4]),
+                    consent=parts[5],
+                )
+                subscribers = subscribers + [subscriber]
+    return subscribers
+
+
+def count_emails(subscribers: list[Subscriber]) -> int:
+    return len(subscribers)
+
+
+def count_in_group(subscribers: list[Subscriber], group: str) -> int:
+    count = 0
+    for subscriber in subscribers:
+        if subscriber.group == group:
+            count = count + 1
     return count
 
 
-def count_joined_since(text: str, run_date: date, days: int) -> int:
+def count_joined_since(subscribers: list[Subscriber], run_date: date, days: int) -> int:
     start = run_date - timedelta(days=days)
     count = 0
-    for line in text.splitlines():
-        if line.strip():
-            parts = line.split(",")
-            if parts[4] != "joined_on":
-                joined = date.fromisoformat(parts[4])
-                if start <= joined and joined <= run_date:
-                    count = count + 1
+    for subscriber in subscribers:
+        if start <= subscriber.joined_on and subscriber.joined_on <= run_date:
+            count = count + 1
     return count
 
 

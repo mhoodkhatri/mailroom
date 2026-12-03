@@ -5,8 +5,9 @@ import sys
 from datetime import date
 
 from mailroom.subscribers import read_subscribers, count_emails, count_in_group
-from mailroom.subscribers import count_joined_since, next_send
+from mailroom.subscribers import count_joined_since, next_send, parse_subscribers
 from mailroom.checks import check_issue
+from mailroom.issue import parse_issue
 
 
 def get_option(args: list[str], name: str) -> str:
@@ -31,7 +32,7 @@ def main() -> None:
     if len(sys.argv) < 2:
         print("Please type a command, for example: subscribers")
     elif sys.argv[1] == "subscribers":
-        text = read_subscribers("data/subscribers.csv")
+        subscribers = parse_subscribers(read_subscribers("data/subscribers.csv"))
         since_days_text = get_option(sys.argv, "--since-days")
         if since_days_text:
             days = int(since_days_text)
@@ -40,13 +41,13 @@ def main() -> None:
             print("Days back:")
             print(days)
             print("Joined:")
-            print(count_joined_since(text, run_date, days))
+            print(count_joined_since(subscribers, run_date, days))
         else:
             print("Total emails:")
-            print(count_emails(text))
+            print(count_emails(subscribers))
             for group in ["daily-drinkers", "tea-curious", "gift-buyers"]:
                 print(group)
-                print(count_in_group(text, group))
+                print(count_in_group(subscribers, group))
     elif sys.argv[1] == "next-send":
         print("Run date:")
         print(run_date)
@@ -57,8 +58,8 @@ def main() -> None:
             print("Please type an issue file, for example: issues/issue-01.md")
             sys.exit(1)
         with open(sys.argv[2], encoding="utf-8") as file:
-            issue_text = file.read()
-        problems = check_issue(issue_text)
+            issue = parse_issue(file.read())
+        problems = check_issue(issue)
         if problems:
             for problem in problems:
                 print(problem)

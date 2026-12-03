@@ -1,53 +1,46 @@
 # checks.py: the rules from docs/email-rules.md. Each check returns a list of problems.
-from mailroom.issue import count_text
+from mailroom.issue import Issue, count_text
 
 
-def check_subject(issue_text: str) -> list[str]:
+def check_subject(issue: Issue) -> list[str]:
     # the first line must be "Subject: ..." with 1 to 50 characters
-    lines = issue_text.splitlines()
-    if len(lines) == 0 or lines[0][0:8] != "Subject:":
+    if issue.subject == None:
         return ["Subject is missing"]
-    first_line = lines[0]
-    subject = first_line[8:len(first_line)].strip()
-    if not subject:
+    if not issue.subject:
         return ["Subject is empty"]
-    if len(subject) > 50:
+    if len(issue.subject) > 50:
         return ["Subject is too long"]
     return []
 
 
-def check_preview(issue_text: str) -> list[str]:
+def check_preview(issue: Issue) -> list[str]:
     # the second line must be "Preview: ..." with 1 to 90 characters
-    lines = issue_text.splitlines()
-    if len(lines) < 2 or lines[1][0:8] != "Preview:":
+    if issue.preview == None:
         return ["Preview is missing"]
-    second_line = lines[1]
-    preview = second_line[8:len(second_line)].strip()
-    if not preview:
+    if not issue.preview:
         return ["Preview is empty"]
-    if len(preview) > 90:
+    if len(issue.preview) > 90:
         return ["Preview is too long"]
     return []
 
 
-def check_greeting(issue_text: str) -> list[str]:
-    if count_text(issue_text, "{{first_name}}") == 0:
+def check_greeting(issue: Issue) -> list[str]:
+    if count_text(issue.body, "{{first_name}}") == 0:
         return ["Greeting is missing"]
     return []
 
 
-def check_links(issue_text: str) -> list[str]:
-    # a link looks like [Button text](https://...) or (http://...)
-    if count_text(issue_text, "](http") != 1:
+def check_links(issue: Issue) -> list[str]:
+    if len(issue.links) != 1:
         return ["Must have exactly one link"]
     return []
 
 
-def check_footer(issue_text: str) -> list[str]:
+def check_footer(issue: Issue) -> list[str]:
     start = "You're getting this because"
     has_reason = False
     has_unsubscribe = False
-    for line in issue_text.splitlines():
+    for line in issue.body.splitlines():
         if line[0:len(start)] == start:
             has_reason = True
         if count_text(line, "Unsubscribe: {{unsubscribe_url}}") > 0:
@@ -57,12 +50,12 @@ def check_footer(issue_text: str) -> list[str]:
     return []
 
 
-def check_issue(issue_text: str) -> list[str]:
+def check_issue(issue: Issue) -> list[str]:
     # every problem from every rule, in the order of docs/email-rules.md
     return (
-        check_subject(issue_text)
-        + check_preview(issue_text)
-        + check_greeting(issue_text)
-        + check_links(issue_text)
-        + check_footer(issue_text)
+        check_subject(issue)
+        + check_preview(issue)
+        + check_greeting(issue)
+        + check_links(issue)
+        + check_footer(issue)
     )

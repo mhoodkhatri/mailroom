@@ -37,12 +37,14 @@ I have finished lessons **13.1 to 14.1**. Use only these concepts:
 | 13.13 How today's tools realize it | agent tool permissions, sandboxing, plan mode, review commands; `uv add` and `uvx` |
 | 14.1 Modules and packages | a module is one `.py` file, a package is a folder of modules; any top-level name in a file can be imported: `from tools import double` (file name without `.py`; import runs the whole file); the guard `if __name__ == "__main__":` (code under it runs only when you run that file yourself); standard-library modules such as `datetime` come with Python; `pyproject.toml`, `uv.lock`, `uv sync` |
 | Extra (taught early, 14.1) | dotted import from a package: `from mailroom.subscribers import count_emails` (folder `mailroom`, file `subscribers.py`, function `count_emails`); `__init__.py` marks a folder as a package; the code lives in `src/mailroom/`; `[project.scripts]` in `pyproject.toml` makes `uv run mailroom` call `main()` in `commands.py` |
+| Extra (taught early, from 14.2) | `from dataclasses import dataclass`; `@dataclass class Subscriber:` with field lines like `first_name: str`; `Subscriber("Ayesha", "tea-curious")` makes one object, values go to fields by order (both `str`, so a swap gives no error), or by name: `Subscriber(first_name="Ayesha", ...)`; `ayesha.first_name` reads a field; a method is a `def` inside the class, `self` is the object it is called on, `note.shout()`; a method that returns new text leaves `self.text` unchanged |
+| Extra (taught early) | `str \| None` means text or `None`; `print("")` prints an empty line, `print(None)` prints `None`; `None` = missing, `""` = empty; `text.replace(old, new)` returns new text with every `old` swapped for `new`, and leaves `text` unchanged |
 | Extra (taught early) | `isinstance(value, type)` returns `True` / `False` |
 | Extra (taught early) | `import sys`; `sys.argv` is a list of strings: `[0]` is the file name, `[1]` is the first word typed after it; check `len(sys.argv)` before reading `sys.argv[1]` (else `IndexError`) |
 | Extra (taught early) | `sys.exit(0)` stops the program and reports success; `sys.exit(1)` (any number not 0) reports failure; see it with `$LASTEXITCODE` in PowerShell or `$?` in Git Bash |
 
-**Not covered yet:** the rest of Chapter 14 (14.2 onward), including classes
-and objects and async; `try` / `except`; imports beyond the standard ones a
+**Not covered yet:** the rest of Chapter 14 (14.2 onward), except the
+dataclasses and methods in the table above; async; `try` / `except`; imports beyond the standard ones a
 lesson shows.
 
 When I finish more lessons I will update this table. Do not assume anything
@@ -84,6 +86,9 @@ Keep each step small. One idea at a time. Predict before run, every time.
 - **One module per job.** Each file in `src/mailroom/` does one job:
   `subscribers.py` (subscribers and dates), `issue.py` (the issue text),
   `checks.py` (the checks), `commands.py` (the command line).
+- **Pass `Subscriber` and `Issue` objects around, never raw rows or raw text.**
+  The CSV text is cut up only in `parse_subscribers`, and the issue text only
+  in `parse_issue`. Every other function takes the objects.
 - **Only the commands module prints.** Every other module returns values;
   `print()` and `sys.exit()` belong in `commands.py` only.
 - Put a **type label on every function parameter and return value**.
@@ -115,9 +120,9 @@ mailroom/
 ├── README.md        short project description
 ├── src/mailroom/    the mailroom package, one module per job
 │   ├── __init__.py    marks the folder as a package
-│   ├── subscribers.py subscribers and dates
-│   ├── issue.py       the issue text (count_text)
-│   ├── checks.py      the checks from docs/email-rules.md
+│   ├── subscribers.py Subscriber, parse_subscribers, counts and dates
+│   ├── issue.py       Issue (with personalize), parse_issue, find_links, count_text
+│   ├── checks.py      the checks from docs/email-rules.md, each takes an Issue
 │   └── commands.py    the command line (main), the only module that prints
 ├── test_mailroom.py pytest tests for the mailroom package
 ├── data/            sample data (subscribers.csv)
