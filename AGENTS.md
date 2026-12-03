@@ -18,7 +18,7 @@ every line** in this repo.
 
 ## Where I am in the course
 
-I have finished lessons **13.1 to 13.7**. Use only these concepts:
+I have finished lessons **13.1 to 14.1**. Use only these concepts:
 
 | Lesson | Concepts I know |
 |---|---|
@@ -29,18 +29,20 @@ I have finished lessons **13.1 to 13.7**. Use only these concepts:
 | 13.5 Two conditions, empty values, while | `and`, `or`, `not`; truthy and falsy values (`""`, `None`, `0`); the `x = x or default` fallback and its 0 trap; `while` loops that update their condition |
 | 13.6 Functions | `def`, parameters, arguments, return values, type hints on every signature, pure functions, `assert` as a simple test |
 | 13.7 Lists and dictionaries | `list[...]`, `dict[str, ...]`, `len()`, key lookup, `KeyError`, `IndexError`, `.get(key, default)`, records as dicts, `sorted()` with `key=` and `reverse=True`, `lambda` used only as a sort key |
-| Extra (taught early) | `isinstance(value, type)` returns `True` / `False`; `assert` tests written before the code (preview of 13.11) |
-| Extra (taught early, from 13.8) | `with open(path, encoding="utf-8") as file:`, `for line in file:`, `file.read()`; `\n` is one newline character; `.strip()` (removes whitespace from both ends only; `"   ".strip()` is `""`, which is falsy); `.split(",")` (empty piece `''` at a cut at the start or end); `.splitlines()` (no empty piece at the end, handles `\r\n`); string slicing `text[0:10]` |
+| 13.8 Text from a file | `with open(path, encoding="utf-8") as file:`, `for line in file:`, `file.read()`; `Path("...").read_text(encoding="utf-8")` from `pathlib`; `\n` is one newline character; `.strip()` (removes whitespace from both ends only, including the invisible `\r`; `"   ".strip()` is `""`, which is falsy); `.split(",")` (empty piece `''` at a cut at the start or end); `.splitlines()` (no empty piece at the end, handles `\r\n`); string slicing `text[0:10]` |
+| 13.9 Dates | `from datetime import date, timedelta`; `date.fromisoformat("2026-11-20")` turns text into a date; `date(2026, 12, 1)` builds one; dates compare with `<`, `>=`; `run_date - timedelta(days=30)`; `.year`, `.month`, `.day`; `.weekday()` (Monday is `0`); `date.today()`; `type(value)`; `date` is a calendar day, `datetime` also has a time of day |
+| 13.10 Reading an error | read a traceback from the bottom up; what causes `KeyError` (missing dict key), `ValueError` (`int("1,250.00")`), `IndexError` (index past the end) |
+| 13.11 Tests first: the TDG loop | pytest: `uv run pytest` finds files named `test_*.py` and runs every function whose name starts with `test_`, with no call needed; one test per behavior, named for that behavior; each test runs on its own; `.` = pass, `F` = fail; a failing `assert` shows the real value; `with pytest.raises(ValueError):` checks that an error is raised; write the tests first, then the code; never change a test to make it pass (`git diff`) |
+| 13.12 Judgment | check the edge case exactly at a limit (`>=` vs `>`); `int("")` raises `ValueError`; read the rule line before the code |
+| 13.13 How today's tools realize it | agent tool permissions, sandboxing, plan mode, review commands; `uv add` and `uvx` |
+| 14.1 Modules and packages | a module is one `.py` file, a package is a folder of modules; any top-level name in a file can be imported: `from tools import double` (file name without `.py`; import runs the whole file); the guard `if __name__ == "__main__":` (code under it runs only when you run that file yourself); standard-library modules such as `datetime` come with Python; `pyproject.toml`, `uv.lock`, `uv sync` |
+| Extra (taught early) | `isinstance(value, type)` returns `True` / `False` |
 | Extra (taught early) | `import sys`; `sys.argv` is a list of strings: `[0]` is the file name, `[1]` is the first word typed after it; check `len(sys.argv)` before reading `sys.argv[1]` (else `IndexError`) |
 | Extra (taught early) | `sys.exit(0)` stops the program and reports success; `sys.exit(1)` (any number not 0) reports failure; see it with `$LASTEXITCODE` in PowerShell or `$?` in Git Bash |
-| Extra (taught early) | importing your own file: `from tools import double` (file name without `.py`; import runs the whole file); the guard `if __name__ == "__main__":` (code under it runs only when you run that file yourself, not when it is imported) |
-| Extra (taught early, from 13.9) | `from datetime import date, timedelta`; `date.fromisoformat("2026-11-20")` turns text into a date; `date(2026, 12, 1)` builds one; dates compare with `<`, `>=`; `run_date - timedelta(days=30)`; `.year`, `.month`, `.day`; `.weekday()` (Monday is `0`); `date.today()`; `type(value)` |
-| Extra (taught early, from 13.11) | pytest: `uv run pytest` finds files named `test_*.py` and runs every function whose name starts with `test_`, with no call needed; one test per behavior, named for that behavior; each test runs on its own, so one failure does not stop the others; `.` = pass, `F` = fail; a failing `assert` shows the real value (`assert 4 == 5`) |
 
-**Not covered yet:** reading files (13.8), dates (13.9), reading errors in
-depth (13.10), the test-first / TDG loop (13.11), classes and objects,
-async, imports beyond the standard ones a lesson shows, `try` / `except`,
-modules and packages.
+**Not covered yet:** the rest of Chapter 14 (14.2 onward), including classes
+and objects and async; `try` / `except`; imports beyond the standard ones a
+lesson shows.
 
 When I finish more lessons I will update this table. Do not assume anything
 past it.
