@@ -36,6 +36,7 @@ I have finished lessons **13.1 to 14.1**. Use only these concepts:
 | 13.12 Judgment | check the edge case exactly at a limit (`>=` vs `>`); `int("")` raises `ValueError`; read the rule line before the code |
 | 13.13 How today's tools realize it | agent tool permissions, sandboxing, plan mode, review commands; `uv add` and `uvx` |
 | 14.1 Modules and packages | a module is one `.py` file, a package is a folder of modules; any top-level name in a file can be imported: `from tools import double` (file name without `.py`; import runs the whole file); the guard `if __name__ == "__main__":` (code under it runs only when you run that file yourself); standard-library modules such as `datetime` come with Python; `pyproject.toml`, `uv.lock`, `uv sync` |
+| Extra (taught early, 14.1) | dotted import from a package: `from mailroom.subscribers import count_emails` (folder `mailroom`, file `subscribers.py`, function `count_emails`); `__init__.py` marks a folder as a package; the code lives in `src/mailroom/`; `[project.scripts]` in `pyproject.toml` makes `uv run mailroom` call `main()` in `commands.py` |
 | Extra (taught early) | `isinstance(value, type)` returns `True` / `False` |
 | Extra (taught early) | `import sys`; `sys.argv` is a list of strings: `[0]` is the file name, `[1]` is the first word typed after it; check `len(sys.argv)` before reading `sys.argv[1]` (else `IndexError`) |
 | Extra (taught early) | `sys.exit(0)` stops the program and reports success; `sys.exit(1)` (any number not 0) reports failure; see it with `$LASTEXITCODE` in PowerShell or `$?` in Git Bash |
@@ -80,10 +81,15 @@ Keep each step small. One idea at a time. Predict before run, every time.
 - **Ask before you act.** Say what you will change and wait for my yes. Do not
   change files I did not ask about.
 - Keep code short and plain. Use clear names. No clever tricks.
+- **One module per job.** Each file in `src/mailroom/` does one job:
+  `subscribers.py` (subscribers and dates), `issue.py` (the issue text),
+  `checks.py` (the checks), `commands.py` (the command line).
+- **Only the commands module prints.** Every other module returns values;
+  `print()` and `sys.exit()` belong in `commands.py` only.
 - Put a **type label on every function parameter and return value**.
 - Money is always whole **cents** as `int`, never `float`.
 - **Never read today's date inside the logic.** Functions take a `run_date: date`
-  parameter. Only the command line (under `if __name__ == "__main__":`) may call
+  parameter. Only the command line (`main()` in `commands.py`) may call
   `date.today()`, and only when `--run-date` is not typed.
 - Write small **pure functions** and check them with **pytest tests** in
   `test_mailroom.py`: one `test_...` function per behavior, named for the
@@ -95,7 +101,7 @@ Keep each step small. One idea at a time. Predict before run, every time.
   and show them passing. Never put new tests and their real code in one commit.
 - After a change, run the checks:
   - `uv run pytest` — every test must pass.
-  - `uv run python main.py` — does it run?
+  - `uv run mailroom` — does it run?
   - `uv run pyright` — strict type check must show `0 errors`.
 - Commit at the end of each step with a short message that says what we did.
   Tell me the git commands you run.
@@ -107,9 +113,13 @@ mailroom/
 ├── AGENTS.md        rules for AI agents (this file)
 ├── CLAUDE.md        imports this file for Claude Code
 ├── README.md        short project description
-├── main.py          the program
-├── mailroom.py      the mailroom functions and command line
-├── test_mailroom.py pytest tests for mailroom.py
+├── src/mailroom/    the mailroom package, one module per job
+│   ├── __init__.py    marks the folder as a package
+│   ├── subscribers.py subscribers and dates
+│   ├── issue.py       the issue text (count_text)
+│   ├── checks.py      the checks from docs/email-rules.md
+│   └── commands.py    the command line (main), the only module that prints
+├── test_mailroom.py pytest tests for the mailroom package
 ├── data/            sample data (subscribers.csv)
 ├── pyproject.toml   project settings (uv, Pyright strict)
 ├── uv.lock          exact package versions (do not edit by hand)
@@ -119,7 +129,7 @@ mailroom/
 ## Commands
 
 ```
-uv run python main.py    # run the program
+uv run mailroom          # run the program (try: subscribers, next-send, check FILE)
 uv run pytest            # run the tests
 uv run pyright           # type check (strict)
 uv sync                  # install or update packages from uv.lock

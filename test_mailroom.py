@@ -1,10 +1,11 @@
-# test_mailroom.py: tests for the functions in mailroom.py
+# test_mailroom.py: tests for the functions in the mailroom package (src/mailroom)
 # Run them with: uv run pytest
 from datetime import date
 
-from mailroom import read_subscribers, count_emails, count_in_group
-from mailroom import count_joined_since, next_send, get_option
-from mailroom import check_subject, check_issue
+from mailroom.subscribers import read_subscribers, count_emails, count_in_group
+from mailroom.subscribers import count_joined_since, next_send
+from mailroom.commands import get_option
+from mailroom.checks import check_subject, check_issue
 
 text = read_subscribers("data/subscribers.csv")
 
