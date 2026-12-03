@@ -1,11 +1,13 @@
 # commands.py: the command line. The only module that prints.
 # Run it:  uv run mailroom subscribers
 #          uv run mailroom check issues/issue-01.md
+#          uv run mailroom import data/new-signups.csv
 import sys
 from datetime import date
 
 from mailroom.subscribers import read_subscribers, count_emails, count_in_group
 from mailroom.subscribers import count_joined_since, next_send, parse_subscribers
+from mailroom.subscribers import import_signups
 from mailroom.checks import check_issue
 from mailroom.issue import parse_issue
 
@@ -66,5 +68,15 @@ def main() -> None:
             sys.exit(1)
         print("OK")
         sys.exit(0)
+    elif sys.argv[1] == "import":
+        if len(sys.argv) < 3:
+            print("Please type a CSV file, for example: data/new-signups.csv")
+            sys.exit(1)
+        for result in import_signups(read_subscribers(sys.argv[2])):
+            if result.subscriber:
+                print("accepted", result.first_name)
+            else:
+                print("rejected", result.first_name)
+                print(result.reason)
     else:
         print("Unknown command")

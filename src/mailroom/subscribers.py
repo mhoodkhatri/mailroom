@@ -1,17 +1,19 @@
 # subscribers.py: reading subscribers, counting them, and send dates.
 from dataclasses import dataclass
 from datetime import date, timedelta
+from typing import Literal
+
+from pydantic import BaseModel, EmailStr, Field, ValidationError
 
 
-@dataclass
-class Subscriber:
-    # one row of data/subscribers.csv
+class Subscriber(BaseModel):
+    # one row of a subscribers CSV file, checked by Pydantic
     first_name: str
     last_name: str
-    email: str
-    group: str
+    email: EmailStr
+    group: Literal["daily-drinkers", "tea-curious", "gift-buyers"]
     joined_on: date
-    consent: str
+    consent: str = Field(min_length=1)
 
 
 @dataclass
@@ -23,8 +25,28 @@ class ImportResult:
 
 
 def import_signups(text: str) -> list[ImportResult]:
-    # placeholder: the real code comes in the next commit
-    return []
+    # the only place that cuts the CSV text into rows and columns;
+    # every row goes through the Subscriber model before any code uses it
+    results: list[ImportResult] = []
+    for line in text.splitlines():
+        if line.strip():
+            parts = line.split(",")
+            if parts[0] != "first_name":  # skip the header row
+                row = {
+                    "first_name": parts[0],
+                    "last_name": parts[1],
+                    "email": parts[2],
+                    "group": parts[3],
+                    "joined_on": parts[4],
+                    "consent": parts[5],
+                }
+                try:
+                    subscriber = Subscriber.model_validate(row)
+                    result = ImportResult(parts[0], subscriber, "")
+                except ValidationError as error:
+                    result = ImportResult(parts[0], None, str(error))
+                results = results + [result]
+    return results
 
 
 def read_subscribers(path: str) -> str:
@@ -34,21 +56,11 @@ def read_subscribers(path: str) -> str:
 
 
 def parse_subscribers(text: str) -> list[Subscriber]:
-    # the only place that cuts the CSV text into rows and columns
+    # only the rows that the Subscriber model accepted
     subscribers: list[Subscriber] = []
-    for line in text.splitlines():
-        if line.strip():
-            parts = line.split(",")
-            if parts[0] != "first_name":  # skip the header row
-                subscriber = Subscriber(
-                    first_name=parts[0],
-                    last_name=parts[1],
-                    email=parts[2],
-                    group=parts[3],
-                    joined_on=date.fromisoformat(parts[4]),
-                    consent=parts[5],
-                )
-                subscribers = subscribers + [subscriber]
+    for result in import_signups(text):
+        if result.subscriber:
+            subscribers = subscribers + [result.subscriber]
     return subscribers
 
 
