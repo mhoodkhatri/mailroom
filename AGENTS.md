@@ -42,10 +42,13 @@ I have finished lessons **13.1 to 14.1**. Use only these concepts:
 | Extra (taught early) | `isinstance(value, type)` returns `True` / `False` |
 | Extra (taught early) | `import sys`; `sys.argv` is a list of strings: `[0]` is the file name, `[1]` is the first word typed after it; check `len(sys.argv)` before reading `sys.argv[1]` (else `IndexError`) |
 | Extra (taught early) | `sys.exit(0)` stops the program and reports success; `sys.exit(1)` (any number not 0) reports failure; see it with `$LASTEXITCODE` in PowerShell or `$?` in Git Bash |
+| Extra (taught early) | Pydantic, an outside package (`uv add "pydantic[email]"`): `class Subscriber(BaseModel):` with field lines; `Subscriber.model_validate(row)` is Pydantic's method, called on the class with a dict, returns a new object and turns text like `"2026-11-02"` into a real `date`; a bad value raises `ValidationError` naming the field and the bad value |
+| Extra (taught early) | `try:` / `except ValidationError as error:`: when a line inside `try` raises that error, the rest of `try` is skipped and `except` runs; the program goes on instead of crashing; `print(error)` shows the message without a traceback |
+| Extra (taught early) | `from typing import Literal`; `group: Literal["daily-drinkers", "tea-curious", "gift-buyers"]` accepts only those exact texts (`"Gift Buyers"` and `"gift-buyers "` are rejected); `email: EmailStr` must look like an email address (needs an `@`; `""` is rejected); `consent: str = Field(min_length=1)` must be at least 1 character (`""` is rejected, `" "` is accepted) |
 
 **Not covered yet:** the rest of Chapter 14 (14.2 onward), except the
-dataclasses and methods in the table above; async; `try` / `except`; imports beyond the standard ones a
-lesson shows.
+dataclasses, methods and Pydantic pieces in the table above; async; `try` / `except` for any error
+other than `ValidationError`; imports beyond the standard ones a lesson shows.
 
 When I finish more lessons I will update this table. Do not assume anything
 past it.
@@ -87,8 +90,11 @@ Keep each step small. One idea at a time. Predict before run, every time.
   `subscribers.py` (subscribers and dates), `issue.py` (the issue text),
   `checks.py` (the checks), `commands.py` (the command line).
 - **Pass `Subscriber` and `Issue` objects around, never raw rows or raw text.**
-  The CSV text is cut up only in `parse_subscribers`, and the issue text only
+  The CSV text is cut up only in `import_signups`, and the issue text only
   in `parse_issue`. Every other function takes the objects.
+- **Data from outside goes through the model before any code uses it.** Every
+  row from a CSV file goes through `Subscriber.model_validate` first; a row the
+  model rejects is reported with its reason and never used.
 - **Only the commands module prints.** Every other module returns values;
   `print()` and `sys.exit()` belong in `commands.py` only.
 - Put a **type label on every function parameter and return value**.
@@ -120,7 +126,7 @@ mailroom/
 ├── README.md        short project description
 ├── src/mailroom/    the mailroom package, one module per job
 │   ├── __init__.py    marks the folder as a package
-│   ├── subscribers.py Subscriber, parse_subscribers, counts and dates
+│   ├── subscribers.py Subscriber (Pydantic model), import_signups, parse_subscribers, counts and dates
 │   ├── issue.py       Issue (with personalize), parse_issue, find_links, count_text
 │   ├── checks.py      the checks from docs/email-rules.md, each takes an Issue
 │   └── commands.py    the command line (main), the only module that prints
@@ -134,7 +140,7 @@ mailroom/
 ## Commands
 
 ```
-uv run mailroom          # run the program (try: subscribers, next-send, check FILE)
+uv run mailroom          # run the program (try: subscribers, next-send, check FILE, import FILE)
 uv run pytest            # run the tests
 uv run pyright           # type check (strict)
 uv sync                  # install or update packages from uv.lock
