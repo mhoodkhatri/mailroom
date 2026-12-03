@@ -4,6 +4,7 @@ from datetime import date
 
 from mailroom.subscribers import read_subscribers, count_emails, count_in_group
 from mailroom.subscribers import count_joined_since, next_send, parse_subscribers
+from mailroom.subscribers import import_signups
 from mailroom.commands import get_option
 from mailroom.checks import check_subject, check_issue
 from mailroom.issue import count_text, parse_issue
@@ -185,3 +186,17 @@ def test_personalize_leaves_unsubscribe_url_as_it_is() -> None:
         issue = parse_issue(file.read())
     personal = issue.personalize("Ayesha")
     assert count_text(personal, "Unsubscribe: {{unsubscribe_url}}") == 1
+
+
+# data/new-signups.csv: 8 rows, 4 good and 4 bad
+signups = import_signups(read_subscribers("data/new-signups.csv"))
+
+
+def test_import_accepts_maria_sara_tom_ines() -> None:
+    accepted = [result.first_name for result in signups if result.subscriber]
+    assert accepted == ["Maria", "Sara", "Tom", "Ines"]
+
+
+def test_import_rejects_omar_lena_kofi_hana() -> None:
+    rejected = [result.first_name for result in signups if not result.subscriber]
+    assert rejected == ["Omar", "Lena", "Kofi", "Hana"]

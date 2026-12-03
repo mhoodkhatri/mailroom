@@ -14,6 +14,19 @@ class Subscriber:
     consent: str
 
 
+@dataclass
+class ImportResult:
+    # one row of a CSV file after the check: accepted or rejected
+    first_name: str
+    subscriber: Subscriber | None  # None when the row is rejected
+    reason: str  # "" when the row is accepted
+
+
+def import_signups(text: str) -> list[ImportResult]:
+    # placeholder: the real code comes in the next commit
+    return []
+
+
 def read_subscribers(path: str) -> str:
     with open(path, encoding="utf-8") as file:
         text = file.read()
