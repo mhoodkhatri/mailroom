@@ -12,6 +12,7 @@ Needs [uv](https://docs.astral.sh/uv/).
 
 ```
 uv sync
-uv run python main.py
+uv run mailroom subscribers
+uv run pytest
 uv run pyright
 ```
