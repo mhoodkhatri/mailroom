@@ -94,11 +94,18 @@ Keep each step small. One idea at a time. Predict before run, every time.
   `subscribers.py` (subscribers and dates), `issue.py` (the issue text),
   `checks.py` (the checks), `commands.py` (the command line).
 - **Pass `Subscriber` and `Issue` objects around, never raw rows or raw text.**
-  The CSV text is cut up only in `import_signups`, and the issue text only
+  The CSV text is cut up only in `read_signups`, and the issue text only
   in `parse_issue`. Every other function takes the objects.
 - **Data from outside goes through the model before any code uses it.** Every
   row from a CSV file goes through `Subscriber.model_validate` first; a row the
   model rejects is reported with its reason and never used.
+- **Report every problem with its row.** Reading data never stops at the first
+  bad row: it returns the good records and every problem, each with its row
+  (the header is row 1), its field and its reason. A command prints all the
+  problems and exits with 1.
+- **No traceback for a user's mistake.** A missing file or wrong columns stop
+  the program with one plain sentence and exit code 2. A traceback means a bug
+  in our code, never a mistake by the person running it.
 - **Only the commands module prints.** Every other module returns values;
   `print()` and `sys.exit()` belong in `commands.py` only.
 - Put a **type label on every function parameter and return value**.
@@ -130,7 +137,7 @@ mailroom/
 ├── README.md        short project description
 ├── src/mailroom/    the mailroom package, one module per job
 │   ├── __init__.py    marks the folder as a package
-│   ├── subscribers.py Subscriber (Pydantic model), import_signups, parse_subscribers, counts and dates
+│   ├── subscribers.py Subscriber (Pydantic model), read_signups (Problem, SignupReport), counts and dates
 │   ├── issue.py       Issue (with personalize), parse_issue, find_links, count_text
 │   ├── checks.py      the checks from docs/email-rules.md, each takes an Issue
 │   └── commands.py    the command line (main), the only module that prints
