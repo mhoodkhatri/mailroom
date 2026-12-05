@@ -6,8 +6,8 @@ import sys
 from datetime import date
 
 from mailroom.subscribers import read_subscribers, count_emails, count_in_group
-from mailroom.subscribers import count_joined_since, next_send, parse_subscribers
-from mailroom.subscribers import import_signups
+from mailroom.subscribers import count_joined_since, next_send, read_signups
+from mailroom.subscribers import SignupReport
 from mailroom.checks import check_issue
 from mailroom.issue import parse_issue
 
@@ -22,6 +22,27 @@ def get_option(args: list[str], name: str) -> str:
     return ""
 
 
+def load_signups(path: str, run_date: date) -> SignupReport:
+    # reads a subscribers CSV file; a missing file or wrong columns stop the
+    # program with one plain sentence and exit code 2 (no traceback)
+    try:
+        return read_signups(read_subscribers(path), run_date)
+    except FileNotFoundError:
+        print("There is no file called " + path + ".")
+        sys.exit(2)
+    except ValueError as error:
+        print(error)
+        sys.exit(2)
+
+
+def print_problems(report: SignupReport) -> None:
+    # prints every problem with its row and field; exits with 1 if there was any
+    for problem in report.problems:
+        print("row " + str(problem.row) + ", " + problem.field + ": " + problem.message)
+    if report.problems:
+        sys.exit(1)
+
+
 def main() -> None:
     # "uv run mailroom" calls this function
     # the only place that reads today's date
@@ -34,7 +55,8 @@ def main() -> None:
     if len(sys.argv) < 2:
         print("Please type a command, for example: subscribers")
     elif sys.argv[1] == "subscribers":
-        subscribers = parse_subscribers(read_subscribers("data/subscribers.csv"))
+        report = load_signups("data/subscribers.csv", run_date)
+        subscribers = report.subscribers
         since_days_text = get_option(sys.argv, "--since-days")
         if since_days_text:
             days = int(since_days_text)
@@ -50,6 +72,7 @@ def main() -> None:
             for group in ["daily-drinkers", "tea-curious", "gift-buyers"]:
                 print(group)
                 print(count_in_group(subscribers, group))
+        print_problems(report)
     elif sys.argv[1] == "next-send":
         print("Run date:")
         print(run_date)
@@ -59,8 +82,12 @@ def main() -> None:
         if len(sys.argv) < 3:
             print("Please type an issue file, for example: issues/issue-01.md")
             sys.exit(1)
-        with open(sys.argv[2], encoding="utf-8") as file:
-            issue = parse_issue(file.read())
+        try:
+            with open(sys.argv[2], encoding="utf-8") as file:
+                issue = parse_issue(file.read())
+        except FileNotFoundError:
+            print("There is no file called " + sys.argv[2] + ".")
+            sys.exit(2)
         problems = check_issue(issue)
         if problems:
             for problem in problems:
@@ -72,11 +99,9 @@ def main() -> None:
         if len(sys.argv) < 3:
             print("Please type a CSV file, for example: data/new-signups.csv")
             sys.exit(1)
-        for result in import_signups(read_subscribers(sys.argv[2])):
-            if result.subscriber:
-                print("accepted", result.first_name)
-            else:
-                print("rejected", result.first_name)
-                print(result.reason)
+        report = load_signups(sys.argv[2], run_date)
+        for subscriber in report.subscribers:
+            print("accepted " + subscriber.first_name)
+        print_problems(report)
     else:
         print("Unknown command")
