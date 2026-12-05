@@ -48,7 +48,11 @@ def main() -> None:
     # the only place that reads today's date
     run_date_text = get_option(sys.argv, "--run-date")
     if run_date_text:
-        run_date = date.fromisoformat(run_date_text)
+        try:
+            run_date = date.fromisoformat(run_date_text)
+        except ValueError:
+            print("The run date must look like 2026-12-05, not " + run_date_text + ".")
+            sys.exit(2)
     else:
         run_date = date.today()
 
@@ -59,7 +63,11 @@ def main() -> None:
         subscribers = report.subscribers
         since_days_text = get_option(sys.argv, "--since-days")
         if since_days_text:
-            days = int(since_days_text)
+            try:
+                days = int(since_days_text)
+            except ValueError:
+                print("--since-days needs a whole number, like 30, not " + since_days_text + ".")
+                sys.exit(2)
             print("Run date:")
             print(run_date)
             print("Days back:")
