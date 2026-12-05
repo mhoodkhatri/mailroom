@@ -49,6 +49,26 @@ def import_signups(text: str) -> list[ImportResult]:
     return results
 
 
+@dataclass
+class Problem:
+    # one thing wrong in a CSV file: which row (the header is row 1), which field, and why
+    row: int
+    field: str
+    message: str
+
+
+@dataclass
+class SignupReport:
+    # the result of reading a CSV file: the good subscribers and every problem
+    subscribers: list[Subscriber]
+    problems: list[Problem]
+
+
+def read_signups(text: str, run_date: date) -> SignupReport:
+    # placeholder: the real version comes in the next commit
+    return SignupReport([], [])
+
+
 def read_subscribers(path: str) -> str:
     with open(path, encoding="utf-8") as file:
         text = file.read()

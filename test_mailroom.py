@@ -2,15 +2,19 @@
 # Run them with: uv run pytest
 from datetime import date
 
+import pytest
+
 from mailroom.subscribers import read_subscribers, count_emails, count_in_group
-from mailroom.subscribers import count_joined_since, next_send, parse_subscribers
-from mailroom.subscribers import import_signups
+from mailroom.subscribers import count_joined_since, next_send, read_signups
 from mailroom.commands import get_option
 from mailroom.checks import check_subject, check_issue
 from mailroom.issue import count_text, parse_issue
 
+# the run date used to read every CSV text in these tests
+reading_date = date(2026, 12, 5)
+
 text = read_subscribers("data/subscribers.csv")
-subscribers = parse_subscribers(text)
+subscribers = read_signups(text, reading_date).subscribers
 
 header = "first_name,last_name,email,group,joined_on,consent\n"
 
@@ -41,12 +45,12 @@ row_tom = "Tom,Becker,t@example.com,gift-buyers,2026-09-22,form"
 
 
 def test_count_emails_without_newline_at_end() -> None:
-    two = parse_subscribers(header + row_ayesha + "\n" + row_tom)
+    two = read_signups(header + row_ayesha + "\n" + row_tom, reading_date).subscribers
     assert count_emails(two) == 2
 
 
 def test_count_emails_with_newline_at_end() -> None:
-    two = parse_subscribers(header + row_ayesha + "\n" + row_tom + "\n")
+    two = read_signups(header + row_ayesha + "\n" + row_tom + "\n", reading_date).subscribers
     assert count_emails(two) == 2
 
 
@@ -61,12 +65,12 @@ def test_count_joined_since_run_date_as_text() -> None:
 
 def test_joined_exactly_30_days_ago_counts() -> None:
     one_on_edge = header + "Amara,Diallo,a@example.com,tea-curious,2026-10-21,form"
-    assert count_joined_since(parse_subscribers(one_on_edge), date(2026, 11, 20), 30) == 1
+    assert count_joined_since(read_signups(one_on_edge, reading_date).subscribers, date(2026, 11, 20), 30) == 1
 
 
 def test_joined_31_days_ago_does_not_count() -> None:
     one_too_old = header + "Hiroshi,Tanaka,h@example.com,daily-drinkers,2026-10-20,form"
-    assert count_joined_since(parse_subscribers(one_too_old), date(2026, 11, 20), 30) == 0
+    assert count_joined_since(read_signups(one_too_old, reading_date).subscribers, date(2026, 11, 20), 30) == 0
 
 
 def test_next_send_from_november_20_is_december_7() -> None:
@@ -188,15 +192,55 @@ def test_personalize_leaves_unsubscribe_url_as_it_is() -> None:
     assert count_text(personal, "Unsubscribe: {{unsubscribe_url}}") == 1
 
 
-# data/new-signups.csv: 8 rows, 4 good and 4 bad
-signups = import_signups(read_subscribers("data/new-signups.csv"))
+# data/new-signups.csv: 8 rows, 2 good subscribers and 6 problems
+# (the header is row 1, so Maria is row 2 and Ines is row 9)
+signups = read_signups(read_subscribers("data/new-signups.csv"), reading_date)
 
 
-def test_import_accepts_maria_sara_tom_ines() -> None:
-    accepted = [result.first_name for result in signups if result.subscriber]
-    assert accepted == ["Maria", "Sara", "Tom", "Ines"]
+def test_new_signups_has_2_good_subscribers_maria_and_ines() -> None:
+    names = [subscriber.first_name for subscriber in signups.subscribers]
+    assert names == ["Maria", "Ines"]
 
 
-def test_import_rejects_omar_lena_kofi_hana() -> None:
-    rejected = [result.first_name for result in signups if not result.subscriber]
-    assert rejected == ["Omar", "Lena", "Kofi", "Hana"]
+def test_new_signups_has_6_problems() -> None:
+    assert len(signups.problems) == 6
+
+
+def test_new_signups_problems_name_their_rows() -> None:
+    rows = [problem.row for problem in signups.problems]
+    assert rows == [3, 4, 5, 6, 7, 8]
+
+
+def test_new_signups_problems_name_their_fields() -> None:
+    fields = [problem.field for problem in signups.problems]
+    assert fields == ["email", "consent", "group", "joined_on", "email", "joined_on"]
+
+
+def test_email_outside_example_com_is_a_problem() -> None:
+    one = header + "Sara,Ali,sara.ali@gmail.com,gift-buyers,2026-11-06,form"
+    assert len(read_signups(one, reading_date).problems) == 1
+
+
+def test_joined_on_the_run_date_is_not_a_problem() -> None:
+    one = header + "Ines,Costa,i@example.com,daily-drinkers,2026-12-05,form"
+    assert len(read_signups(one, reading_date).problems) == 0
+
+
+def test_joined_the_day_after_the_run_date_is_a_problem() -> None:
+    one = header + "Tom,Lee,t@example.com,daily-drinkers,2026-12-06,form"
+    assert len(read_signups(one, reading_date).problems) == 1
+
+
+def test_row_with_too_few_values_is_a_problem() -> None:
+    one = header + "Ayesha,Khan,a@example.com"
+    assert len(read_signups(one, reading_date).problems) == 1
+
+
+def test_wrong_columns_raise_value_error() -> None:
+    with pytest.raises(ValueError):
+        read_signups("name,email\nAyesha,a@example.com\n", reading_date)
+
+
+def test_empty_text_raises_value_error() -> None:
+    with pytest.raises(ValueError):
+        read_signups("", reading_date)
