@@ -18,7 +18,7 @@ every line** in this repo.
 
 ## Where I am in the course
 
-I have finished lessons **13.1 to 14.1**. Use only these concepts:
+I have finished lessons **13.1 to 14.6**. Use only these concepts:
 
 | Lesson | Concepts I know |
 |---|---|
@@ -36,6 +36,11 @@ I have finished lessons **13.1 to 14.1**. Use only these concepts:
 | 13.12 Judgment | check the edge case exactly at a limit (`>=` vs `>`); `int("")` raises `ValueError`; read the rule line before the code |
 | 13.13 How today's tools realize it | agent tool permissions, sandboxing, plan mode, review commands; `uv add` and `uvx` |
 | 14.1 Modules and packages | a module is one `.py` file, a package is a folder of modules; any top-level name in a file can be imported: `from tools import double` (file name without `.py`; import runs the whole file); the guard `if __name__ == "__main__":` (code under it runs only when you run that file yourself); standard-library modules such as `datetime` come with Python; `pyproject.toml`, `uv.lock`, `uv sync` |
+| 14.2 Types you write down | `@dataclass` as a record type; `@dataclass(frozen=True)` makes it unchangeable; `str \| None`; literal types (`Literal[...]`); `cast(...)` to tell the type checker what a value is |
+| 14.3 Classes and objects | a class with fields and methods; `self` is the object; a `_` prefix marks a field as private; composition (a field whose type is another class); inheritance `class InvoiceBook(VendorDirectory)` (shown as the thing to avoid) |
+| 14.4 Data models and schemas | Pydantic: a model class whose fields are the rules; `model_validate(...)` checks one record; a bad record raises `ValidationError`; the model is the type of a checked record |
+| 14.5 What a schema holds | Pydantic converts by default (`"482500"` becomes `482500`, and text with spaces around it is accepted), but refuses non-numbers and blanks; a schema checks shape, not meaning: checks across records (does this vendor exist?) are code written after the schema |
+| 14.6 Errors as design | `raise` an error; `try` / `except ValidationError` (or `ValueError`); a bare `except:` that catches everything is a mistake; `pass` does nothing; failure means an exit code other than 0, usually 1 |
 | Extra (taught early, 14.1) | dotted import from a package: `from mailroom.subscribers import count_emails` (folder `mailroom`, file `subscribers.py`, function `count_emails`); `__init__.py` marks a folder as a package; the code lives in `src/mailroom/`; `[project.scripts]` in `pyproject.toml` makes `uv run mailroom` call `main()` in `commands.py` |
 | Extra (taught early, from 14.2) | `from dataclasses import dataclass`; `@dataclass class Subscriber:` with field lines like `first_name: str`; `Subscriber("Ayesha", "tea-curious")` makes one object, values go to fields by order (both `str`, so a swap gives no error), or by name: `Subscriber(first_name="Ayesha", ...)`; `ayesha.first_name` reads a field; a method is a `def` inside the class, `self` is the object it is called on, `note.shout()`; a method that returns new text leaves `self.text` unchanged |
 | Extra (taught early) | `str \| None` means text or `None`; `print("")` prints an empty line, `print(None)` prints `None`; `None` = missing, `""` = empty; `text.replace(old, new)` returns new text with every `old` swapped for `new`, and leaves `text` unchanged |
@@ -46,9 +51,8 @@ I have finished lessons **13.1 to 14.1**. Use only these concepts:
 | Extra (taught early) | `try:` / `except ValidationError as error:`: when a line inside `try` raises that error, the rest of `try` is skipped and `except` runs; the program goes on instead of crashing; `print(error)` shows the message without a traceback |
 | Extra (taught early) | `from typing import Literal`; `group: Literal["daily-drinkers", "tea-curious", "gift-buyers"]` accepts only those exact texts (`"Gift Buyers"` and `"gift-buyers "` are rejected); `email: EmailStr` must look like an email address (needs an `@`; `""` is rejected); `consent: str = Field(min_length=1)` must be at least 1 character (`""` is rejected, `" "` is accepted) |
 
-**Not covered yet:** the rest of Chapter 14 (14.2 onward), except the
-dataclasses, methods and Pydantic pieces in the table above; async; `try` / `except` for any error
-other than `ValidationError`; imports beyond the standard ones a lesson shows.
+**Not covered yet:** the rest of Chapter 14 (14.7 onward: talking to
+services); async; imports beyond the standard ones a lesson shows.
 
 When I finish more lessons I will update this table. Do not assume anything
 past it.
